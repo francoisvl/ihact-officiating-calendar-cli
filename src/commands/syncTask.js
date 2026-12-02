@@ -113,11 +113,35 @@ const readSpreadsheet = (answers, options) => {
 
 const syncGamesToCalendar = async (answers, options) => {
   try {
+    let firstGameStart = games[0].calendarStart.dateTime
+    let lastGameStart = games[games.length - 1].calendarStart.dateTime
+    for (const game of games) {
+      if (game.calendarStart.dateTime < firstGameStart) {
+        firstGameStart = game.calendarStart.dateTime
+      }
+      if (game.calendarStart.dateTime > lastGameStart) {
+        lastGameStart = game.calendarStart.dateTime
+      }
+    }
+    const firstGameDT = new Date(Date.parse(firstGameStart))
+    const lastGameDT = new Date(Date.parse(lastGameStart))
+    const startOfMonth = new Date(
+      firstGameDT.getFullYear(),
+      firstGameDT.getMonth(),
+      1,
+    )
+    const endOfMonth = new Date(
+      lastGameDT.getFullYear(),
+      lastGameDT.getMonth() + 1,
+      0,
+    )
     const headers = new Headers()
     headers.set("Accept", "application/json")
     headers.set("Authorization", `Bearer ${answers.token}`)
     const eventsRequest = new Request(
-      `https://www.googleapis.com/calendar/v3/calendars/${answers.calendarId}/events`,
+      `https://www.googleapis.com/calendar/v3/calendars/${
+        answers.calendarId
+      }/events?&orderBy=startTime&singleEvents=true&timeMin=${startOfMonth.toISOString()}&timeMax=${endOfMonth.toISOString()}`,
       {
         headers: headers,
       },
